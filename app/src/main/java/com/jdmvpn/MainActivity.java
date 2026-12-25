@@ -1,4 +1,3 @@
-
 package com.jdmvpn;
 
 import android.app.Activity;
@@ -61,12 +60,12 @@ public class MainActivity extends Activity {
         connectButton.setText("ПОДКЛЮЧИТЬСЯ");
 
         connectButton.setOnClickListener(v -> {
-            if (!connected) {
-                connected = true;
+            connected = !connected;
+
+            if (connected) {
                 status.setText("● ТЕСТ: ВКЛЮЧЕНО");
                 connectButton.setText("ОТКЛЮЧИТЬСЯ");
             } else {
-                connected = false;
                 status.setText("● ТЕСТ: ОТКЛЮЧЕНО");
                 connectButton.setText("ПОДКЛЮЧИТЬСЯ");
             }
@@ -84,13 +83,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode,
-        int resultCode, Intent data) {
+            int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == 100 && resultCode == RESULT_OK
-            && data != null) {
+                && data != null) {
             Uri uri = data.getData();
-            fileName.setText("Файл выбран: " + uri.getLastPathSegment());
+            fileName.setText("Файл выбран: " +
+                    uri.getLastPathSegment());
         }
     }
 }
