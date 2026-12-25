@@ -2,15 +2,16 @@ package com.jdmvpn;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.content.Intent;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.widget.*;
+import android.content.Intent;
+import android.net.Uri;
 
 public class MainActivity extends Activity {
 
-    TextView status;
-    TextView fileName;
+    TextView status, timer;
+    int seconds = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,27 +21,27 @@ public class MainActivity extends Activity {
         layout.setOrientation(1);
         layout.setGravity(Gravity.CENTER);
         layout.setPadding(30, 30, 30, 30);
-        layout.setBackgroundColor(Color.rgb(12, 7, 23));
+        layout.setBackgroundColor(Color.rgb(10, 5, 20));
 
         TextView title = new TextView(this);
         title.setText("JDM VPN");
-        title.setTextSize(34);
-        title.setTextColor(Color.rgb(190, 100, 255));
+        title.setTextSize(38);
+        title.setTextColor(Color.rgb(190, 80, 255));
         title.setGravity(Gravity.CENTER);
 
         status = new TextView(this);
-        status.setText("Сервер не выбран");
+        status.setText("● НЕ ПОДКЛЮЧЕНО");
         status.setTextColor(Color.WHITE);
-        status.setTextSize(17);
+        status.setTextSize(19);
         status.setGravity(Gravity.CENTER);
 
-        fileName = new TextView(this);
-        fileName.setText("Нет конфигурации");
-        fileName.setTextColor(Color.LTGRAY);
-        fileName.setGravity(Gravity.CENTER);
+        timer = new TextView(this);
+        timer.setText("JDM VPN | READY");
+        timer.setTextColor(Color.LTGRAY);
+        timer.setTextSize(16);
 
         Button importButton = new Button(this);
-        importButton.setText("ИМПОРТ WireGuard");
+        importButton.setText("ИМПОРТ КОНФИГУРАЦИИ");
 
         importButton.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -53,12 +54,12 @@ public class MainActivity extends Activity {
         connectButton.setText("ПОДКЛЮЧИТЬСЯ");
 
         connectButton.setOnClickListener(v ->
-            status.setText("Для подключения нужна интеграция WireGuard")
+            status.setText("Для VPN нужен сервер WireGuard")
         );
 
         layout.addView(title);
         layout.addView(status);
-        layout.addView(fileName);
+        layout.addView(timer);
         layout.addView(importButton);
         layout.addView(connectButton);
 
@@ -72,9 +73,7 @@ public class MainActivity extends Activity {
 
         if (requestCode == 100 && resultCode == RESULT_OK
             && data != null) {
-            fileName.setText("Файл выбран: " +
-                data.getData().getLastPathSegment());
-            status.setText("Конфигурация выбрана");
+            timer.setText("КОНФИГУРАЦИЯ ВЫБРАНА");
         }
     }
 }
