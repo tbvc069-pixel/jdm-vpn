@@ -1,3 +1,4 @@
+
 package com.jdmvpn;
 
 import android.app.Activity;
@@ -7,11 +8,13 @@ import android.graphics.Color;
 import android.view.Gravity;
 import android.widget.*;
 import android.net.Uri;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 
 public class MainActivity extends Activity {
 
     TextView status, fileName;
-    boolean connected = false;
+    Uri configUri;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,7 +38,7 @@ public class MainActivity extends Activity {
         subtitle.setGravity(Gravity.CENTER);
 
         status = new TextView(this);
-        status.setText("● ТЕСТОВЫЙ РЕЖИМ");
+        status.setText("● СЕРВЕР НЕ ПОДКЛЮЧЕН");
         status.setTextColor(Color.WHITE);
         status.setTextSize(19);
         status.setGravity(Gravity.CENTER);
@@ -60,15 +63,15 @@ public class MainActivity extends Activity {
         connectButton.setText("ПОДКЛЮЧИТЬСЯ");
 
         connectButton.setOnClickListener(v -> {
-            connected = !connected;
-
-            if (connected) {
-                status.setText("● ТЕСТ: ВКЛЮЧЕНО");
-                connectButton.setText("ОТКЛЮЧИТЬСЯ");
-            } else {
-                status.setText("● ТЕСТ: ОТКЛЮЧЕНО");
-                connectButton.setText("ПОДКЛЮЧИТЬСЯ");
+            if (configUri == null) {
+                status.setText("● СНАЧАЛА ИМПОРТИРУЙ .CONF");
+                return;
             }
+
+            status.setText(
+                "● КОНФИГУРАЦИЯ ВЫБРАНА\n" +
+                "Для подключения требуется интеграция WireGuard"
+            );
         });
 
         root.addView(title);
@@ -88,9 +91,17 @@ public class MainActivity extends Activity {
 
         if (requestCode == 100 && resultCode == RESULT_OK
                 && data != null) {
-            Uri uri = data.getData();
+            configUri = data.getData();
+
+            getContentResolver().takePersistableUriPermission(
+                configUri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            );
+
             fileName.setText("Файл выбран: " +
-                    uri.getLastPathSegment());
+                    configUri.getLastPathSegment());
+
+            status.setText("● КОНФИГУРАЦИЯ ВЫБРАНА");
         }
     }
 }
